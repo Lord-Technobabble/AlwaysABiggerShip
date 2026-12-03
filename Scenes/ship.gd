@@ -22,6 +22,7 @@ var power_generation = 0
 var power_drain = 0
 var rotation_power = 0
 var has_core = false
+var enemy_tag = ""
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -82,6 +83,11 @@ func attach_core(core: Component):
 func attach_component(component: Component, coords: Vector2i, new_rotation: float = 0):
 	component.attach_to_ship(self)
 	
+	#Again, a very ugly piece of code, TODO, make this better
+	if component is WeaponComponent:
+		var wc: WeaponComponent = component
+		wc.set_targeting_groups([enemy_tag])
+
 	if component.get_parent() == null:
 		add_child(component)
 	else:

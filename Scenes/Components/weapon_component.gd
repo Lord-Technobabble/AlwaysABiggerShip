@@ -73,3 +73,6 @@ func set_target():
 
 func _on_weapon_cooldown_timeout() -> void:
 	can_fire = true
+
+func set_targeting_groups(groups: Array[String]):
+	_targeting_groups = groups
