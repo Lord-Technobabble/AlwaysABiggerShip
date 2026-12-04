@@ -7,7 +7,3 @@ script = ExtResource("1_k0abi")
 
 [node name="InitialPlayerSpawn" type="Marker2D" parent="." unique_id=1717897172]
 position = Vector2(960, 631)
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1819515103]
-position = Vector2(977, 622)
-zoom = Vector2(0.5, 0.5)

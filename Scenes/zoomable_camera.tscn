@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://chgv0lhm1xl3r"]
+
+[ext_resource type="Script" uid="uid://dps6m3e4blw6" path="res://Scenes/zoomable_camera.gd" id="1_j7vhv"]
+
+[node name="ZoomableCamera" type="Camera2D" unique_id=326496368]
+script = ExtResource("1_j7vhv")
