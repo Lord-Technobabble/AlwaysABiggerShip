@@ -1,11 +1,9 @@
 class_name Ship
 extends Node2D
 
-@export var controller: DeadShipController = DeadShipController.new()
 @export var starting_core_scene: PackedScene
 
 var speed = Vector2(0, 0)
-var rotation_speed = 0
 
 #Movement Cutoffs
 const ROT_CUTOFF = 0
@@ -24,10 +22,33 @@ var rotation_power = 0
 var has_core = false
 var enemy_tag = ""
 
+#Both are in global coordinates
+var _head_towards: Vector2
+
+var _do_rotate: bool = false
+var _rotate_towards: Vector2
+
+func set_heading_goal(goal: Vector2):
+	_head_towards = goal
+
+func reset_heading_goal():
+	_head_towards = global_position
+
+func set_rotation_goal(goal: Vector2):
+	_rotate_towards = goal
+	_do_rotate = true
+
+func stop_rotation():
+	#Couldn't figure out a better rotation stopping pattern then this
+	_do_rotate = false
+	_rotate_towards = Vector2(0, 0) #Arbitrary value
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	var core = starting_core_scene.instantiate()
 	attach_core(core)
+	reset_heading_goal()
+	stop_rotation()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -37,13 +58,19 @@ func move(delta: float) -> void:
 	if weight == 0:
 		push_error("Ship weight 0, infinite speed would be achieved")
 		return
-	calc_rot(delta)
-	calc_acc(delta)
-	controller.update_movement_info(MovementInfo.new(speed, rotation, rotation_speed))
 
-func calc_rot(delta: float) -> void:
-	var next_rot = controller.get_next_rotation()
-	var rotation_acc = next_rot * rotation_power / weight
+	#We need to move forward, and only then can we rotate towards the target
+	thrust(delta)
+	#Otherwise we would be behind on our rotation compared to position
+	rot(delta)
+
+func rot(delta: float) -> void:
+	if !_do_rotate:
+		return
+	#Rotation is flat, there is no ease in/ease out
+	#Otherwise it would be unresponsive, and that feels bad
+	
+	var rotation_speed = next_rot * rotation_power / weight
 	
 	rotation_speed = (rotation_speed + rotation_acc * delta)
 	rotation_speed = min(max(rotation_speed, -Constants.MAX_ROTATION_SPEED), Constants.MAX_ROTATION_SPEED)
@@ -53,7 +80,7 @@ func calc_rot(delta: float) -> void:
 
 	rotation += rotation_speed * delta
 	
-func calc_acc(delta: float) -> void:
+func thrust(delta: float) -> void:
 	var use_thrusthers = controller.get_next_thrust()
 	use_thrusthers.mul(thrust_info)
 	
