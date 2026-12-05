@@ -14,7 +14,7 @@ const SPEED_CUTOFF = 0
 var components_map = BiMap.new()
 
 #Component stats
-var weight: int = 0
+var weight: float = 0
 var thrust_info: ThrustInfo = ThrustInfo.new(0)
 var power_generation = 0
 var power_drain = 0
@@ -77,7 +77,7 @@ func rot(delta: float) -> void:
 	var rotation_goal = global_position.angle_to_point(_rotate_towards)
 	var rot_dif = angle_difference(global_rotation, rotation_goal)
 	
-	var rot_speed = rotation_power / weight
+	var rot_speed = rotation_power / float(weight)
 	rot_speed = min(rot_speed, Constants.MAX_ROTATION_SPEED)
 	rot_speed *= delta
 	
@@ -85,6 +85,7 @@ func rot(delta: float) -> void:
 	rot_speed = min(rot_speed, abs(rot_dif))
 	
 	#Just to make sure we rotate the right way
+	print(rot_dif)
 	if rot_dif < 0:
 		rot_speed *= -1
 
@@ -98,7 +99,7 @@ func thrust(delta: float) -> void:
 	use_thrusters.mul(thrust_info)
 	
 	var total_thrust := use_thrusters.get_total_thrust().rotated(rotation)
-	var acc := total_thrust / float(weight)
+	var acc := total_thrust / weight
 	
 	speed += acc * delta
 	speed = speed.limit_length(Constants.MAX_SPEED)

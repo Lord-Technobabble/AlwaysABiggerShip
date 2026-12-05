@@ -12,8 +12,8 @@ func _add_ship() -> Ship:
 
 func spawn_player():
 	player_ship = _add_ship()
-	player_ship.controller = preload("res://Helpers/PlayerController.tres")
 	player_ship.position = $InitialPlayerSpawn.position
+	$PlayerController.register_player(player_ship)
 
 func spawn_enemy():
 	var enemy = _add_ship()
