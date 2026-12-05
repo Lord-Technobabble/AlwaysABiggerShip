@@ -46,7 +46,24 @@ func _num_mul(b: float):
 	to_aft *=  b
 
 func get_total_thrust() -> Vector2:
-	var x = to_starboard - to_port
-	var y = to_aft - to_fore
+	var y = to_starboard - to_port
+	var x = to_fore - to_aft
 	
 	return Vector2(x, y)
+
+func to_thrust_vectors() -> Dictionary[String, Vector2]:
+	var result = {
+		"to_port": Vector2(0, to_port),
+		"to_starboard": Vector2(0, -to_starboard),
+		"to_fore": Vector2(to_fore, 0),
+		"to_aft": Vector2(-to_aft, 0)
+	}
+	return result
+
+func to_rotated_thrust_vectors(rotation: float) -> Dictionary[String, Vector2]:
+	var result: Dictionary[String, Vector2] = to_thrust_vectors()
+	
+	for key in result.keys():
+		result[key] = result[key].rotated(rotation)
+	
+	return result

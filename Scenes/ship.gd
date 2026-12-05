@@ -67,40 +67,81 @@ func move(delta: float) -> void:
 func rot(delta: float) -> void:
 	if !_do_rotate:
 		return
+	
+	if _rotate_towards == global_position:
+		return
+		
 	#Rotation is flat, there is no ease in/ease out
 	#Otherwise it would be unresponsive, and that feels bad
 	
-	var rotation_speed = next_rot * rotation_power / weight
+	var rotation_goal = global_position.angle_to_point(_rotate_towards)
+	var rot_dif = angle_difference(global_rotation, rotation_goal)
 	
-	rotation_speed = (rotation_speed + rotation_acc * delta)
-	rotation_speed = min(max(rotation_speed, -Constants.MAX_ROTATION_SPEED), Constants.MAX_ROTATION_SPEED)
+	var rot_speed = rotation_power / weight
+	rot_speed = min(rot_speed, Constants.MAX_ROTATION_SPEED)
+	rot_speed *= delta
 	
-	if abs(rotation_speed) < ROT_CUTOFF:
-		rotation_speed = 0
+	#We cut off the rotation speed so we don't ever move over our goal
+	rot_speed = min(rot_speed, abs(rot_dif))
+	
+	#Just to make sure we rotate the right way
+	if rot_dif < 0:
+		rot_speed *= -1
 
-	rotation += rotation_speed * delta
-	
+	rotation += rot_speed
+
+#Gemini generated
+#This code I've generated, cause this is a lot of physics, and I'm not so good at that
+#But basically it calculates the throttle in such a way, that it goes towards the goal
 func thrust(delta: float) -> void:
-	var use_thrusthers = controller.get_next_thrust()
-	use_thrusthers.mul(thrust_info)
+	var use_thrusters := _calculate_thrust_for_goal(delta)
+	use_thrusters.mul(thrust_info)
 	
-	var thrust = use_thrusthers.get_total_thrust().rotated(rotation)
-	var acc = thrust / weight
+	var total_thrust := use_thrusters.get_total_thrust().rotated(rotation)
+	var acc := total_thrust / float(weight)
 	
 	speed += acc * delta
+	speed = speed.limit_length(Constants.MAX_SPEED)
 	
-	#TODO: THIS IS UGLY, MAKE THIS BETTER
-	speed.x = min(speed.x, Constants.MAX_SPEED)
-	speed.x = max(speed.x, -Constants.MAX_SPEED)
-	speed.y = min(speed.y, Constants.MAX_SPEED)
-	speed.y = max(speed.y, -Constants.MAX_SPEED)
-	
-	if abs(speed.x) < SPEED_CUTOFF:
-		speed.x = 0
-	if abs(speed.y) < SPEED_CUTOFF:
-		speed.y = 0
+	if speed.length() < SPEED_CUTOFF:
+		speed = Vector2.ZERO
 
 	position += speed * delta
+
+func _calculate_thrust_for_goal(delta: float) -> ThrustInfo:
+	var throttle := ThrustInfo.new(0.0)
+	var to_target := _head_towards - global_position
+	var distance := to_target.length()
+	
+	# Already at destination and nearly stopped
+	if distance < 1.0 and speed.length() < 5.0:
+		return throttle
+
+	# Use the weakest thruster axis as a safe braking deceleration bound
+	var min_thrust: float = min(thrust_info.to_fore, thrust_info.to_aft, thrust_info.to_port, thrust_info.to_starboard)
+	var max_decel = maxf(min_thrust / float(weight), 1.0)
+	
+	# Ideal speed to reach 0 velocity right at the target
+	var braking_speed = sqrt(2.0 * max_decel * distance)
+	var target_speed = minf(Constants.MAX_SPEED, braking_speed)
+	var desired_velocity = to_target.normalized() * target_speed
+
+	# Required force in local ship space (+X = fore, +Y = starboard)
+	var desired_accel = (desired_velocity - speed) / delta
+	var local_force = desired_accel.rotated(-rotation) * float(weight)
+
+	if local_force.x > 0.0 and thrust_info.to_fore > 0.0:
+		throttle.to_fore = clampf(local_force.x / thrust_info.to_fore, 0.0, 1.0)
+	elif local_force.x < 0.0 and thrust_info.to_aft > 0.0:
+		throttle.to_aft = clampf(-local_force.x / thrust_info.to_aft, 0.0, 1.0)
+
+	if local_force.y > 0.0 and thrust_info.to_starboard > 0.0:
+		throttle.to_starboard = clampf(local_force.y / thrust_info.to_starboard, 0.0, 1.0)
+	elif local_force.y < 0.0 and thrust_info.to_port > 0.0:
+		throttle.to_port = clampf(-local_force.y / thrust_info.to_port, 0.0, 1.0)
+
+	return throttle
+#End of Gemini generated code
 
 func attach_core(core: Component):
 	add_child(core)
