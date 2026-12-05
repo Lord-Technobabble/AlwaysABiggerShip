@@ -95,11 +95,18 @@ func rot(delta: float) -> void:
 #This code I've generated, cause this is a lot of physics, and I'm not so good at that
 #But basically it calculates the throttle in such a way, that it goes towards the goal
 func thrust(delta: float) -> void:
-	var use_thrusters := _calculate_thrust_for_goal(delta)
+	var to_target := _head_towards - global_position
+	var distance := to_target.length()
+
+	# Safeguard: Check if we can reach the exact point AND come to a full stop this frame
+	if _try_snap_to_goal(to_target, distance, delta):
+		return
+
+	var use_thrusters := _calculate_thrust_for_goal(to_target, distance, delta)
 	use_thrusters.mul(thrust_info)
 	
 	var total_thrust := use_thrusters.get_total_thrust().rotated(rotation)
-	var acc := total_thrust / weight
+	var acc := total_thrust / float(weight)
 	
 	speed += acc * delta
 	speed = speed.limit_length(Constants.MAX_SPEED)
@@ -109,27 +116,62 @@ func thrust(delta: float) -> void:
 
 	position += speed * delta
 
-func _calculate_thrust_for_goal(delta: float) -> ThrustInfo:
+
+func _try_snap_to_goal(to_target: Vector2, distance: float, delta: float) -> bool:
+	if delta <= 0.0 or weight <= 0:
+		return false
+
+	# To land on _head_towards this frame and end at 0 speed:
+	# 1. Required velocity this frame is (to_target / delta)
+	# 2. Required acceleration to go from current `speed` to (to_target / delta) is:
+	var req_vel := to_target / delta
+	var req_accel = (req_vel - speed) / delta
+	var local_req_force := req_accel.rotated(-rotation) * float(weight)
+
+	# Check if our thrusters on each local axis have enough max force to execute this stop
+	var can_stop_x := (local_req_force.x >= 0.0 and local_req_force.x <= thrust_info.to_fore) \
+		or (local_req_force.x < 0.0 and -local_req_force.x <= thrust_info.to_aft)
+	var can_stop_y := (local_req_force.y >= 0.0 and local_req_force.y <= thrust_info.to_starboard) \
+		or (local_req_force.y < 0.0 and -local_req_force.y <= thrust_info.to_port)
+
+	# Also verify we can bleed off the remaining `req_vel` on the very next frame (<= 1 frame stopping distance)
+	var stop_force := (-req_vel / delta).rotated(-rotation) * float(weight)
+	var can_brake_next_x := (stop_force.x >= 0.0 and stop_force.x <= thrust_info.to_fore) \
+		or (stop_force.x < 0.0 and -stop_force.x <= thrust_info.to_aft)
+	var can_brake_next_y := (stop_force.y >= 0.0 and stop_force.y <= thrust_info.to_starboard) \
+		or (stop_force.y < 0.0 and -stop_force.y <= thrust_info.to_port)
+
+	if can_stop_x and can_stop_y and can_brake_next_x and can_brake_next_y:
+		global_position = _head_towards
+		speed = Vector2.ZERO
+		return true
+
+	return false
+
+
+func _calculate_thrust_for_goal(to_target: Vector2, distance: float, delta: float) -> ThrustInfo:
 	var throttle := ThrustInfo.new(0.0)
-	var to_target := _head_towards - global_position
-	var distance := to_target.length()
-	
-	# Already at destination and nearly stopped
-	if distance < 1.0 and speed.length() < 5.0:
+	if distance <= 0.001:
 		return throttle
 
-	# Use the weakest thruster axis as a safe braking deceleration bound
-	var min_thrust: float = min(thrust_info.to_fore, thrust_info.to_aft, thrust_info.to_port, thrust_info.to_starboard)
-	var max_decel = maxf(min_thrust / float(weight), 1.0)
+	# Directional braking deceleration: check which local thrusters will actually oppose `to_target`
+	var local_dir := to_target.normalized().rotated(-rotation)
+	var braking_force_x := thrust_info.to_aft if local_dir.x > 0.0 else thrust_info.to_fore
+	var braking_force_y := thrust_info.to_port if local_dir.y > 0.0 else thrust_info.to_starboard
 	
-	# Ideal speed to reach 0 velocity right at the target
-	var braking_speed = sqrt(2.0 * max_decel * distance)
-	var target_speed = minf(Constants.MAX_SPEED, braking_speed)
-	var desired_velocity = to_target.normalized() * target_speed
+	# Use the actual directional braking force available (with a 0.85 safety margin so we don't overshoot)
+	var effective_braking_force := minf(
+		braking_force_x / maxf(absf(local_dir.x), 0.001),
+		braking_force_y / maxf(absf(local_dir.y), 0.001)
+	) * 0.85
+	var max_decel := maxf(effective_braking_force / float(weight), 1.0)
+	
+	var braking_speed := sqrt(2.0 * max_decel * distance)
+	var target_speed := minf(Constants.MAX_SPEED, braking_speed)
+	var desired_velocity := to_target.normalized() * target_speed
 
-	# Required force in local ship space (+X = fore, +Y = starboard)
 	var desired_accel = (desired_velocity - speed) / delta
-	var local_force = desired_accel.rotated(-rotation) * float(weight)
+	var local_force := desired_accel.rotated(-rotation) * float(weight)
 
 	if local_force.x > 0.0 and thrust_info.to_fore > 0.0:
 		throttle.to_fore = clampf(local_force.x / thrust_info.to_fore, 0.0, 1.0)
