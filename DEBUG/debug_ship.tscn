@@ -1,9 +1,0 @@
-[gd_scene format=3 uid="uid://cms0v20uvvbdg"]
-
-[ext_resource type="PackedScene" uid="uid://8fa400x24obd" path="res://Scenes/ship.tscn" id="1_8gybv"]
-[ext_resource type="Resource" uid="uid://dr2g32ykcppy" path="res://Helpers/PlayerController.tres" id="2_kknu8"]
-[ext_resource type="PackedScene" uid="uid://ukul4bndfrld" path="res://Scenes/Components/default_core.tscn" id="3_1ium5"]
-
-[node name="DebugShip" unique_id=990183846 instance=ExtResource("1_8gybv")]
-controller = ExtResource("2_kknu8")
-starting_core_scene = ExtResource("3_1ium5")

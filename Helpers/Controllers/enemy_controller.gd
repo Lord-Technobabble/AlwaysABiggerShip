@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 
 func register_enemy(ship: Ship):
 	_enemies[ship] = Mode.APPROACH
-	ship.enemy_tag = "player"
+	ship.set_target_group("player")
 	ship.add_to_group("enemy")
 	
 func _control():

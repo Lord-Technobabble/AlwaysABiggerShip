@@ -29,3 +29,9 @@ func has_a(a: Variant):
 
 func has_b(b: Variant):
 	return _b_to_a.has(b)
+
+func get_as():
+	return _a_to_b.keys()
+
+func get_bs():
+	return _a_to_b.values()

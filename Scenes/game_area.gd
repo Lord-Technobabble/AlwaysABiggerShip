@@ -24,11 +24,19 @@ func spawn_enemy():
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	spawn_player()
+	ShotRelayer.shot.connect(_spawn_shot)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
 
-
 func _on_enemy_spawn_timer_timeout() -> void:
 	spawn_enemy()
+
+func _spawn_shot(position: Vector2, rotation: float, shot_stats: ShotStats, target_group: String):
+	var shot = preload("res://Scenes/shot.tscn").instantiate()
+	shot.rotation = rotation
+	shot.position = position
+	shot.shot_stats = shot_stats
+	shot.target_group = target_group
+	add_child(shot)

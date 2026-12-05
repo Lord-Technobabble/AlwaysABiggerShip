@@ -56,4 +56,4 @@ func _handle_thrust():
 func register_player(player_ship: Ship):
 	player = player_ship
 	player.add_to_group("player")
-	player.enemy_tag = "enemy"
+	player.set_target_group("enemy")

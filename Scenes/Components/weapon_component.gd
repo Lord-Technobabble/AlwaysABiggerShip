@@ -3,12 +3,7 @@ extends Component
 
 @export var turret_stats: TurretStats
 
-signal shot(from: Vector2, \
-			rotation: float, \
-			shot: ShotStats,
-			target: Node2D)
-
-var _targeting_groups: Array[String] = ["ship"]
+var _targeting_group: String = ""
 var _barrels: Array[Node2D] = []
 var _current_target: Node2D = null
 var can_fire = true
@@ -19,7 +14,7 @@ func _ready() -> void:
 	for barrel in barrels:
 		_barrels.append(barrel)
 	super._ready()
-	$WeaponCooldown.wait_time = turret_stats.shots_per_minute / 60
+	$WeaponCooldown.wait_time = 60 / turret_stats.shots_per_minute
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -46,14 +41,16 @@ func try_shoot():
 	shoot()
 	
 func shoot():
-	print("pew")
+	ShotRelayer.shoot($WeaponPivot.global_position,
+	$WeaponPivot.global_rotation,
+	turret_stats.shot_stats,
+	_targeting_group)
 	can_fire = false
 	$WeaponCooldown.start()
 
 func set_target():
 	var targets = []
-	for group in _targeting_groups:
-		targets.append_array(get_tree().get_nodes_in_group(group))
+	targets.append_array(get_tree().get_nodes_in_group(_targeting_group))
 	
 	var closest_dist = INF
 	var closest_comp: Component = null
@@ -74,5 +71,5 @@ func set_target():
 func _on_weapon_cooldown_timeout() -> void:
 	can_fire = true
 
-func set_targeting_groups(groups: Array[String]):
-	_targeting_groups = groups
+func set_target_group(group: String):
+	_targeting_group = group

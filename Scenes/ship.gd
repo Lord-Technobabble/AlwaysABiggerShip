@@ -20,7 +20,7 @@ var power_generation = 0
 var power_drain = 0
 var rotation_power = 0
 var has_core = false
-var enemy_tag = ""
+var enemy_tag: String = ""
 
 #Both are in global coordinates
 var _head_towards: Vector2
@@ -147,7 +147,7 @@ func attach_component(component: Component, coords: Vector2i, new_rotation: floa
 	#Again, a very ugly piece of code, TODO, make this better
 	if component is WeaponComponent:
 		var wc: WeaponComponent = component
-		wc.set_targeting_groups([enemy_tag])
+		wc.set_target_group(enemy_tag)
 
 	if component.get_parent() == null:
 		add_child(component)
@@ -196,3 +196,18 @@ func get_closest_component(to: Vector2) -> Component:
 
 func has_component_at(coords: Vector2i) -> bool:
 	return components_map.has_a(coords)
+
+func set_target_group(group: String):
+	enemy_tag = group
+	for weapon in _get_weapons():
+		weapon.set_target_group(enemy_tag)
+
+func _get_weapons() -> Array[WeaponComponent]:
+	var comps = components_map.get_bs()
+	var weapons: Array[WeaponComponent] = []
+	
+	for comp in comps:
+		if comp is WeaponComponent:
+			weapons.append(comp)
+	
+	return weapons
