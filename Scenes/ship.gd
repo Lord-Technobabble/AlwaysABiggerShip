@@ -85,94 +85,32 @@ func rot(delta: float) -> void:
 	rot_speed = min(rot_speed, abs(rot_dif))
 	
 	#Just to make sure we rotate the right way
-	print(rot_dif)
 	if rot_dif < 0:
 		rot_speed *= -1
 
 	rotation += rot_speed
 
-#Gemini generated
-#This code I've generated, cause this is a lot of physics, and I'm not so good at that
-#But basically it calculates the throttle in such a way, that it goes towards the goal
+#Gemini generated speed error calculation
 func thrust(delta: float) -> void:
-	var to_target := _head_towards - global_position
-	var distance := to_target.length()
+	# 1. Estimate how long it takes to brake from current speed
+	var min_thrust: float = min(thrust_info.to_fore, thrust_info.to_aft, thrust_info.to_port, thrust_info.to_starboard)
+	var max_decel := maxf(min_thrust / float(weight), 1.0)
+	var braking_time := speed.length() / max_decel
 
-	# Safeguard: Check if we can reach the exact point AND come to a full stop this frame
-	if _try_snap_to_goal(to_target, distance, delta):
-		return
+	# 2. Predict where we'll stop if we start braking now (kinematics: d = v * t / 2)
+	var predicted_stop_pos = global_position + speed * maxf(delta, braking_time * 0.5)
+	var position_error = _head_towards - predicted_stop_pos
 
-	var use_thrusters := _calculate_thrust_for_goal(to_target, distance, delta)
-	use_thrusters.mul(thrust_info)
-	
-	var total_thrust := use_thrusters.get_total_thrust().rotated(rotation)
-	var acc := total_thrust / float(weight)
-	
-	speed += acc * delta
-	speed = speed.limit_length(Constants.MAX_SPEED)
-	
-	if speed.length() < SPEED_CUTOFF:
-		speed = Vector2.ZERO
+	# 3. Convert position_error into a desired velocity, then into speed_error
+	var desired_velocity := (position_error / delta).limit_length(Constants.MAX_SPEED)
+	var speed_error = desired_velocity - speed
 
-	position += speed * delta
-
-
-func _try_snap_to_goal(to_target: Vector2, distance: float, delta: float) -> bool:
-	if delta <= 0.0 or weight <= 0:
-		return false
-
-	# To land on _head_towards this frame and end at 0 speed:
-	# 1. Required velocity this frame is (to_target / delta)
-	# 2. Required acceleration to go from current `speed` to (to_target / delta) is:
-	var req_vel := to_target / delta
-	var req_accel = (req_vel - speed) / delta
-	var local_req_force := req_accel.rotated(-rotation) * float(weight)
-
-	# Check if our thrusters on each local axis have enough max force to execute this stop
-	var can_stop_x := (local_req_force.x >= 0.0 and local_req_force.x <= thrust_info.to_fore) \
-		or (local_req_force.x < 0.0 and -local_req_force.x <= thrust_info.to_aft)
-	var can_stop_y := (local_req_force.y >= 0.0 and local_req_force.y <= thrust_info.to_starboard) \
-		or (local_req_force.y < 0.0 and -local_req_force.y <= thrust_info.to_port)
-
-	# Also verify we can bleed off the remaining `req_vel` on the very next frame (<= 1 frame stopping distance)
-	var stop_force := (-req_vel / delta).rotated(-rotation) * float(weight)
-	var can_brake_next_x := (stop_force.x >= 0.0 and stop_force.x <= thrust_info.to_fore) \
-		or (stop_force.x < 0.0 and -stop_force.x <= thrust_info.to_aft)
-	var can_brake_next_y := (stop_force.y >= 0.0 and stop_force.y <= thrust_info.to_starboard) \
-		or (stop_force.y < 0.0 and -stop_force.y <= thrust_info.to_port)
-
-	if can_stop_x and can_stop_y and can_brake_next_x and can_brake_next_y:
-		global_position = _head_towards
-		speed = Vector2.ZERO
-		return true
-
-	return false
-
-
-func _calculate_thrust_for_goal(to_target: Vector2, distance: float, delta: float) -> ThrustInfo:
-	var throttle := ThrustInfo.new(0.0)
-	if distance <= 0.001:
-		return throttle
-
-	# Directional braking deceleration: check which local thrusters will actually oppose `to_target`
-	var local_dir := to_target.normalized().rotated(-rotation)
-	var braking_force_x := thrust_info.to_aft if local_dir.x > 0.0 else thrust_info.to_fore
-	var braking_force_y := thrust_info.to_port if local_dir.y > 0.0 else thrust_info.to_starboard
-	
-	# Use the actual directional braking force available (with a 0.85 safety margin so we don't overshoot)
-	var effective_braking_force := minf(
-		braking_force_x / maxf(absf(local_dir.x), 0.001),
-		braking_force_y / maxf(absf(local_dir.y), 0.001)
-	) * 0.85
-	var max_decel := maxf(effective_braking_force / float(weight), 1.0)
-	
-	var braking_speed := sqrt(2.0 * max_decel * distance)
-	var target_speed := minf(Constants.MAX_SPEED, braking_speed)
-	var desired_velocity := to_target.normalized() * target_speed
-
-	var desired_accel = (desired_velocity - speed) / delta
+	# 4. Required force to close `speed_error` this frame, rotated into ship-local space
+	var desired_accel = speed_error / delta
 	var local_force := desired_accel.rotated(-rotation) * float(weight)
 
+	# 5. Map local force to 0.0 - 1.0 thruster throttles
+	var throttle := ThrustInfo.new(0.0)
 	if local_force.x > 0.0 and thrust_info.to_fore > 0.0:
 		throttle.to_fore = clampf(local_force.x / thrust_info.to_fore, 0.0, 1.0)
 	elif local_force.x < 0.0 and thrust_info.to_aft > 0.0:
@@ -183,12 +121,24 @@ func _calculate_thrust_for_goal(to_target: Vector2, distance: float, delta: floa
 	elif local_force.y < 0.0 and thrust_info.to_port > 0.0:
 		throttle.to_port = clampf(-local_force.y / thrust_info.to_port, 0.0, 1.0)
 
-	return throttle
-#End of Gemini generated code
+	# 6. Apply thrust
+	throttle.mul(thrust_info)
+	var acc := throttle.get_total_thrust().rotated(rotation) / float(weight)
+	speed = (speed + acc * delta).limit_length(Constants.MAX_SPEED)
+
+	# 7. Snap cleanly when within 1 frame of stopping on the goal
+	if (_head_towards - global_position).length() <= speed.length() * delta and speed_error.length() * delta <= acc.length() * delta:
+		global_position = _head_towards
+		speed = Vector2.ZERO
+		return
+
+	position += speed * delta
+#End of gemini generated
 
 func attach_core(core: Component):
 	add_child(core)
-	attach_component(core, Vector2i(0, 0))
+	attach_component(core, Vector2i(0,
+	 0))
 
 # Updates all ship values to be in line with the attached component
 func attach_component(component: Component, coords: Vector2i, new_rotation: float = 0):
