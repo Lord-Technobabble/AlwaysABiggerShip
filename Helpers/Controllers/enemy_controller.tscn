@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://blo1ce87gi0hc"]
+
+[ext_resource type="Script" uid="uid://in0g3i7npwv0" path="res://Helpers/Controllers/enemy_controller.gd" id="1_xv3kx"]
+
+[node name="EnemyController" type="Node2D" unique_id=377681891]
+script = ExtResource("1_xv3kx")
