@@ -166,6 +166,7 @@ func attach_component(component: Component, coords: Vector2i, new_rotation: floa
 	
 	update_connectors_around(coords)
 	component.connection_requested.connect(component_connection_requested)
+	_set_comp_groups(component)
 
 func update_connectors_around(coords: Vector2i):
 	#We look if there's something on the coords and update the surrounding components connectors accordingly
@@ -211,3 +212,14 @@ func _get_weapons() -> Array[WeaponComponent]:
 			weapons.append(comp)
 	
 	return weapons
+
+func set_main_tag():
+	var comps = components_map.get_bs()
+	var groups = get_groups()
+	for comp in comps:
+		_set_comp_groups(comp)
+
+func _set_comp_groups(comp: Component):
+	var groups = get_groups()
+	for group in groups:
+		comp.add_to_group(group)

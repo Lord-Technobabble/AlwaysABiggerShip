@@ -26,6 +26,7 @@ func register_enemy(ship: Ship):
 	_enemies[ship] = Mode.APPROACH
 	ship.set_target_group("player")
 	ship.add_to_group("enemy")
+	ship.set_main_tag()
 	
 func _control():
 	var group = get_tree().get_nodes_in_group("player")

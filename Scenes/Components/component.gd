@@ -9,14 +9,16 @@ signal connection_requested(static_connector: Connector,
 var owner_ship: Ship = null
 var ship_coord = Vector2i(0, 0)
 var connectors: Dictionary[Vector2i, Connector] = {}
+var health: float = 0
 
-# Called when the node enters the scene tree for the first time.
 func use_component_stats():
 	if component_stats == null:
 		push_error("There are no stats to use, please attach them")
 		return
 	$ComponentSprite.texture = component_stats.sprite
+	health = component_stats.max_health
 
+# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	for connector in $Connectors.get_children():
 		connectors[connector.connection_coords] = connector
@@ -64,3 +66,6 @@ func detach_from_ship():
 
 func connector_connection_requested(sc: Connector, nsc: Connector):
 	connection_requested.emit(sc, nsc)
+
+func get_hit(damage: float):
+	health -= damage
