@@ -18,4 +18,6 @@ position = Vector2(960, 631)
 wait_time = 10.0
 autostart = true
 
+[connection signal="detach_comp" from="PlayerController" to="." method="_reparent_component"]
+[connection signal="detach_comp" from="EnemyController" to="." method="_reparent_component"]
 [connection signal="timeout" from="EnemySpawnTimer" to="." method="_on_enemy_spawn_timer_timeout"]

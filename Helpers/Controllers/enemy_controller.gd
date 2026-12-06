@@ -1,5 +1,7 @@
 extends Node2D
 
+signal detach_comp(comp: Component)
+
 enum Mode {APPROACH, CIRCLE_CLOCK, CIRCLE_COUNTER}
 var _mode_and_fce: Dictionary[Mode, Callable] = {
 	Mode.APPROACH: _approach,
@@ -28,6 +30,7 @@ func register_enemy(ship: Ship):
 	ship.add_to_group("enemy")
 	ship.set_main_tag()
 	ship.destroyed.connect(_enemy_destroyed)
+	ship.detached_component.connect(_dc)
 	
 func _control():
 	var group = get_tree().get_nodes_in_group("player")
@@ -72,3 +75,6 @@ func _circle(enemy: Ship, player: Ship):
 
 func _enemy_destroyed(ship: Ship):
 	_enemies.erase(ship)
+
+func _dc(comp):
+	detach_comp.emit(comp)

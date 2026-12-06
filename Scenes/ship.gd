@@ -281,16 +281,21 @@ func _detach_uncconnected():
 func _detach_coords(coords):
 	coords = coords.duplicate() #Got this from Gemini, to not change the list under my own hands
 	for coord in coords:
-		var comp = components_map.get_b(coord)
-		if not is_instance_valid(comp):
+		var raw_comp = components_map.get_b(coord)
+		if not is_instance_valid(raw_comp):
 			continue
+		
+		var comp: Component = raw_comp
+		
 		components_map.erase_a(coord)
 		update_connectors_around(coord)
 		
 		var should_destroy = comp.should_be_destroyed()
 		comp.detach_from_ship()
-		if true:
+		if should_destroy:
 			comp.queue_free()
+		else:
+			detached_component.emit(comp)
 
 func _on_component_detached(comp: Component, destroy: bool):
 	comp.detach_from_ship()

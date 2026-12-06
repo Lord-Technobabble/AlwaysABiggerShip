@@ -40,3 +40,7 @@ func _spawn_shot(position: Vector2, rotation: float, shot_stats: ShotStats, targ
 	shot.shot_stats = shot_stats
 	shot.target_group = target_group
 	add_child(shot)
+
+func _reparent_component(comp: Component):
+	comp.reparent(self)
+	
