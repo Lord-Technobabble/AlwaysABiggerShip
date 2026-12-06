@@ -28,6 +28,10 @@ texture = ExtResource("4_vx3cr")
 region_enabled = true
 region_rect = Rect2(0, 0, 7680, 4320)
 
+[node name="Score" type="Timer" parent="." unique_id=1952786885]
+autostart = true
+
 [connection signal="detach_comp" from="PlayerController" to="." method="_reparent_component"]
 [connection signal="detach_comp" from="EnemyController" to="." method="_reparent_component"]
 [connection signal="timeout" from="EnemySpawnTimer" to="." method="_on_enemy_spawn_timer_timeout"]
+[connection signal="timeout" from="Score" to="." method="_on_score_timeout"]

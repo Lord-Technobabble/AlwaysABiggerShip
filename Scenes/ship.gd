@@ -250,6 +250,7 @@ func _on_comp_0hp(comp: Component):
 		return
 
 	update_connectors_around(coords)
+	_detach_uncconnected()
 	comp.queue_free()
 
 func _detach_uncconnected():
@@ -292,6 +293,7 @@ func _detach_coords(coords):
 		
 		var should_destroy = comp.should_be_destroyed()
 		comp.detach_from_ship()
+		comp.connection_requested.disconnect(component_connection_requested)
 		if should_destroy:
 			comp.queue_free()
 		else:

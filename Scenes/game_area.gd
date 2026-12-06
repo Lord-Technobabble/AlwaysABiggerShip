@@ -14,7 +14,9 @@ func spawn_player():
 	player_ship = _add_ship()
 	player_ship.position = $InitialPlayerSpawn.position
 	ShipCreator.attach_basic_ship_comps(player_ship)
+	ShipCreator.attach_basic_ship_comps(player_ship)
 	$PlayerController.register_player(player_ship)
+	player_ship.destroyed.connect(_player_destroyed)
 
 func spawn_enemy():
 	var enemy = _add_ship()
@@ -59,3 +61,8 @@ func _reparent_component(comp: Component):
 		var wc: WeaponComponent = comp
 		wc.set_target_group("")
 	
+func _player_destroyed(_ship):
+	get_tree().change_scene_to_file("res://Scenes/MainScenes/end_screen.tscn")
+	
+func _on_score_timeout() -> void:
+	Score.amount += 1

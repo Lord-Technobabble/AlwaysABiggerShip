@@ -1,0 +1,52 @@
+[gd_scene format=3 uid="uid://kryon4hkno5m"]
+
+[ext_resource type="Script" uid="uid://bty70rtg2i5gy" path="res://Scenes/MainScenes/end_screen.gd" id="1_kb6tg"]
+[ext_resource type="Texture2D" uid="uid://bjo3mdk0nhra5" path="res://Art/blue.png" id="1_wg70n"]
+[ext_resource type="Script" uid="uid://bd35l16g50nxf" path="res://Scenes/MainScenes/score_display.gd" id="2_0mheg"]
+
+[node name="EndScreen" type="Control" unique_id=666857007]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_kb6tg")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=623344040]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_wg70n")
+stretch_mode = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1810839612]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -43.5
+offset_top = -20.0
+offset_right = 43.5
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="VBoxContainer" unique_id=698607976]
+layout_mode = 2
+text = "Game Over"
+horizontal_alignment = 1
+
+[node name="Label2" type="Label" parent="VBoxContainer" unique_id=347456134]
+layout_mode = 2
+text = "Press Any button to exit"
+horizontal_alignment = 1
+
+[node name="ScoreDisplay" type="Label" parent="VBoxContainer" unique_id=1306368346]
+layout_mode = 2
+script = ExtResource("2_0mheg")

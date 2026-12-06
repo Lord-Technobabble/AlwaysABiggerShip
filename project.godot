@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Always A Bigger Ship"
-run/main_scene="uid://bf0nho17sxf2r"
+run/main_scene="uid://c70m4mou1it23"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -22,6 +22,7 @@ Constants="*uid://tlpmm22m1hm4"
 ShotRelayer="*uid://60bicel8l26j"
 ShipCreator="*uid://66rbxdrq3pxw"
 HelpfulFce="*uid://bbsawxdmvl65g"
+Score="*uid://7krdf0xdd7tb"
 
 [display]
 
