@@ -311,4 +311,4 @@ func _ship_destroyed():
 	destroyed.emit(self)
 	var coords = components_map.get_as()
 	_detach_coords(coords)
-	queue_free()
+	queue_free.call_deferred() #Defferal suggested by gemini
