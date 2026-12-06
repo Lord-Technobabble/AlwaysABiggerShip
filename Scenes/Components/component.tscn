@@ -43,7 +43,7 @@ connection_coords = Vector2i(0, 1)
 parent = NodePath("../..")
 
 [node name="ReactivationTimer" type="Timer" parent="." unique_id=771294429]
-wait_time = 0.5
+wait_time = 0.1
 one_shot = true
 
 [connection signal="timeout" from="ReactivationTimer" to="." method="_on_reactivation_timer_timeout"]

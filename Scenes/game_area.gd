@@ -18,12 +18,24 @@ func spawn_player():
 
 func spawn_enemy():
 	var enemy = _add_ship()
-	enemy.position = $InitialPlayerSpawn.position
+	
+	var player: Ship = $PlayerController.player
+	if player == null:
+		return
+	
+	var player_position = player.global_position
+	var vp_size = get_viewport_rect().size
+	var spawn_dist = max(vp_size.x, vp_size.y) * (Constants.MAX_ZOOM_OUT + 1)
+	var spawn_rot = randf() * 2 * PI
+	
+	var spawn_pos = player_position + (Vector2.RIGHT.rotated(spawn_rot) * spawn_dist)
+	enemy.global_position = spawn_pos
 	$EnemyController.register_enemy(enemy)
 	
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	spawn_player()
+	spawn_enemy()
 	ShotRelayer.shot.connect(_spawn_shot)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
