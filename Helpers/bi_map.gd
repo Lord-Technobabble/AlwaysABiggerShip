@@ -13,7 +13,7 @@ func get_a(b: Variant):
 	return _b_to_a[b]
 
 func get_b(a: Variant):
-	return _a_to_b[a]
+		return _a_to_b[a]
 
 func erase_a(a: Variant):
 	var b = _a_to_b[a]

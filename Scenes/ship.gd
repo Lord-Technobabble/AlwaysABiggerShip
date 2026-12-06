@@ -3,6 +3,9 @@ extends Node2D
 
 @export var starting_core_scene: PackedScene
 
+signal destroyed(ship: Ship)
+signal detached_component(component: Component)
+
 var speed = Vector2(0, 0)
 
 #Movement Cutoffs
@@ -142,7 +145,10 @@ func attach_core(core: Component):
 
 # Updates all ship values to be in line with the attached component
 func attach_component(component: Component, coords: Vector2i, new_rotation: float = 0):
-	component.attach_to_ship(self)
+	if has_component_at(coords):
+		return
+	if not component.attach_to_ship(self):
+		return
 	
 	#Again, a very ugly piece of code, TODO, make this better
 	if component is WeaponComponent:
@@ -167,17 +173,27 @@ func attach_component(component: Component, coords: Vector2i, new_rotation: floa
 	update_connectors_around(coords)
 	component.connection_requested.connect(component_connection_requested)
 	_set_comp_groups(component)
-
+	component.component_reached_0hp.connect(_on_comp_0hp)
+	
 func update_connectors_around(coords: Vector2i):
 	#We look if there's something on the coords and update the surrounding components connectors accordingly
-	var coords_comp: Component = components_map.get_b(coords)
+	var coords_comp: Component = null
+	if components_map.has_a(coords):
+		coords_comp = components_map.get_b(coords)
+		#Some tasty spaghetti
+		if not is_instance_valid(coords_comp):
+			coords_comp = null
 	var directions: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 	
 	for dir in directions:
 		if !components_map.has_a(coords + dir):
 			continue
 		
-		var comp: Component = components_map.get_b(coords + dir)
+		var comp = components_map.get_b(coords + dir)
+		
+		if not is_instance_valid(comp):
+			continue
+
 		comp.connectors[-dir].is_occupied = coords_comp != null
 		
 		if coords_comp != null:
@@ -223,3 +239,66 @@ func _set_comp_groups(comp: Component):
 	var groups = get_groups()
 	for group in groups:
 		comp.add_to_group(group)
+
+func _on_comp_0hp(comp: Component):
+	comp.detach_from_ship()
+	var coords = components_map.get_a(comp)
+	components_map.erase_a(coords)
+	
+	if coords == Vector2i.ZERO:
+		_ship_destroyed()
+		return
+
+	update_connectors_around(coords)
+	comp.queue_free()
+
+func _detach_uncconnected():
+	var all_coords = components_map.get_as()
+	var coord_is_connected = {}
+	
+	for coord in all_coords:
+		coord_is_connected[coord] = false
+	
+	var queue = [Vector2i(0, 0)]
+	coord_is_connected[Vector2i(0, 0)] = true
+	
+	while not queue.is_empty():
+		var next = queue.pop_back()
+		var dirs = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+		for dir in dirs:
+			var neighbor_coord = next + dir
+			if components_map.has_a(neighbor_coord) and not coord_is_connected[neighbor_coord]:
+				coord_is_connected[neighbor_coord] = true
+				queue.append(neighbor_coord)
+	
+	var unconnected_coords = []
+	for coord in all_coords:
+		if not coord_is_connected[coord]:
+			unconnected_coords.append(coord)
+	
+	_detach_coords(unconnected_coords)
+
+func _detach_coords(coords):
+	coords = coords.duplicate() #Got this from Gemini, to not change the list under my own hands
+	for coord in coords:
+		var comp: Component = components_map.get_b(coord)
+		components_map.erase_a(coord)
+		update_connectors_around(coord)
+		
+		var should_destroy = comp.should_be_destroyed()
+		comp.detach_from_ship()
+		if true:
+			comp.queue_free()
+
+func _on_component_detached(comp: Component, destroy: bool):
+	comp.detach_from_ship()
+	var coords = components_map.get_a(comp)
+	components_map.erase_a(coords)
+	if destroy:
+		comp.queue_free()
+
+func _ship_destroyed():
+	destroyed.emit(self)
+	var coords = components_map.get_as()
+	_detach_coords(coords)
+	queue_free()

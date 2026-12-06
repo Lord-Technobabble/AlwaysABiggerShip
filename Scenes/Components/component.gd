@@ -4,6 +4,10 @@ extends Area2D
 signal connection_requested(static_connector: Connector,
 							non_static_connector: Connector)
 
+
+signal component_reached_0hp(component: Component)
+signal component_detached(component: Component, destroy_comp: bool)
+
 @export var component_stats: ComponentStats
 
 var owner_ship: Ship = null
@@ -36,19 +40,21 @@ func change_connector_static(is_static: bool):
 	for connector in connectors.values():
 		connector.is_static = is_static
 
-func attach_to_ship(ship: Ship):
+func change_all_connectors_active(active: bool):
+	for connector: Connector in connectors.values():
+		connector.is_active = active
+
+#Got help from Gemini bug fixing this
+func attach_to_ship(ship: Ship) -> bool:
 	if owner_ship != null:
-		push_error("Component is already attached to ship")
-		return
+		return false
 	owner_ship = ship
-	
 	change_connector_static(true)
-	
 	if component_stats == null:
 		push_error("Trying to attach a component without stats")
-		
 	else:
 		component_stats.attach_to_ship(owner_ship)
+	return true
 
 func detach_from_ship():
 	if owner_ship == null:
@@ -69,3 +75,19 @@ func connector_connection_requested(sc: Connector, nsc: Connector):
 
 func get_hit(damage: float):
 	health -= damage
+	var health_percent = health / component_stats.max_health
+	$ComponentSprite.self_modulate = Color(health_percent, health_percent, health_percent)
+	if health <= 0:
+		_get_destroyed()
+
+func should_be_destroyed() -> bool:
+	return randf() <= component_stats.detach_destruction_chance
+
+var is_destroyed = false
+
+func _get_destroyed():
+	if is_destroyed:
+		return
+		
+	is_destroyed = true
+	component_reached_0hp.emit(self)
