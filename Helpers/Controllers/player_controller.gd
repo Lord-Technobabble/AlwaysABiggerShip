@@ -62,6 +62,9 @@ func register_player(player_ship: Ship):
 	player.set_target_group("enemy")
 	player.destroyed.connect(_player_destroyed)
 	player.detached_component.connect(_dc)
+	
+	var camera = preload("res://Scenes/zoomable_camera.tscn").instantiate()
+	player.add_child(camera)	
 
 func _player_destroyed():
 	player = null

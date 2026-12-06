@@ -42,5 +42,8 @@ func _spawn_shot(position: Vector2, rotation: float, shot_stats: ShotStats, targ
 	add_child(shot)
 
 func _reparent_component(comp: Component):
-	comp.reparent(self)
+	comp.reparent.call_deferred(self)
+	if comp is WeaponComponent:
+		var wc: WeaponComponent = comp
+		wc.set_target_group("")
 	

@@ -38,7 +38,14 @@ func _control():
 		return
 	
 	#this feels like an ugly way to do this, so probably TODO remake
-	var player = group[0]
+	var player = null
+	for x in group:
+		if x is Ship:
+			player = x
+	
+	if player == null:
+		return
+	
 	for enemy in _enemies.keys():
 		_control_ship(enemy, player)
 

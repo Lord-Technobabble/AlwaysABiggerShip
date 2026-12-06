@@ -295,6 +295,7 @@ func _detach_coords(coords):
 		if should_destroy:
 			comp.queue_free()
 		else:
+			comp.reparent(get_parent())
 			detached_component.emit(comp)
 
 func _on_component_detached(comp: Component, destroy: bool):

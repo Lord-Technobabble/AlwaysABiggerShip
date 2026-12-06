@@ -18,6 +18,8 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	if owner_ship == null:
+		return
 	set_target()
 	track_target()
 	try_shoot()

@@ -15,6 +15,9 @@ var ship_coord = Vector2i(0, 0)
 var connectors: Dictionary[Vector2i, Connector] = {}
 var health: float = 0
 
+var _velocity: Vector2 = Vector2.ZERO
+var _rot_speed: float = 0
+
 func use_component_stats():
 	if component_stats == null:
 		push_error("There are no stats to use, please attach them")
@@ -33,8 +36,13 @@ func _ready() -> void:
 	use_component_stats()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
-	pass
+func _process(delta: float) -> void:
+	if owner_ship == null:
+		_move(delta)
+
+func _move(delta):
+	rotation += _rot_speed * delta
+	position += _velocity * delta
 
 func change_connector_static(is_static: bool):
 	for connector in connectors.values():
@@ -69,6 +77,12 @@ func detach_from_ship():
 	else:
 		component_stats.detach_from_ship(owner_ship)
 	owner_ship = null
+	_randomize_movement()
+	$ReactivationTimer.start()
+	
+	#More spaghetti yipee
+	for group in get_groups():
+		remove_from_group(group)
 
 func connector_connection_requested(sc: Connector, nsc: Connector):
 	connection_requested.emit(sc, nsc)
@@ -91,3 +105,14 @@ func _get_destroyed():
 		
 	is_destroyed = true
 	component_reached_0hp.emit(self)
+
+func _randomize_movement():
+	var speed = randf() * 200
+	var vel_rot = randf() * 2 * PI
+	_velocity = (Vector2.RIGHT * speed).rotated(vel_rot)
+	
+	_rot_speed = randf() * PI
+
+func _on_reactivation_timer_timeout() -> void:
+	change_connector_static(false)
+	change_all_connectors_active(true)

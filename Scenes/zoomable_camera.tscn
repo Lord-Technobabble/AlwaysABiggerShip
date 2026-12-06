@@ -3,4 +3,5 @@
 [ext_resource type="Script" uid="uid://dps6m3e4blw6" path="res://Scenes/zoomable_camera.gd" id="1_j7vhv"]
 
 [node name="ZoomableCamera" type="Camera2D" unique_id=326496368]
+zoom = Vector2(0.5, 0.5)
 script = ExtResource("1_j7vhv")

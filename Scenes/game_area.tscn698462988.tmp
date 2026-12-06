@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bf0nho17sxf2r"]
+
+[ext_resource type="Script" uid="uid://cfd04dl8t8s7r" path="res://Scenes/game_area.gd" id="1_k0abi"]
+[ext_resource type="PackedScene" uid="uid://h23q4d4tw8pa" path="res://Helpers/Controllers/player_controller.tscn" id="2_1i6hu"]
+[ext_resource type="PackedScene" uid="uid://blo1ce87gi0hc" path="res://Helpers/Controllers/enemy_controller.tscn" id="3_3x2t2"]
+
+[node name="GameArea" type="Node2D" unique_id=50455512]
+script = ExtResource("1_k0abi")
+
+[node name="InitialPlayerSpawn" type="Marker2D" parent="." unique_id=1717897172]
+position = Vector2(960, 631)
+
+[node name="PlayerController" parent="." unique_id=1959671552 instance=ExtResource("2_1i6hu")]
+
+[node name="EnemyController" parent="." unique_id=377681891 instance=ExtResource("3_3x2t2")]
+
+[node name="EnemySpawnTimer" type="Timer" parent="." unique_id=344760546]
+wait_time = 10.0
+autostart = true
+
+[connection signal="detach_comp" from="PlayerController" to="." method="_reparent_component"]
+[connection signal="detach_comp" from="EnemyController" to="." method="_reparent_component"]
+[connection signal="timeout" from="EnemySpawnTimer" to="." method="_on_enemy_spawn_timer_timeout"]
