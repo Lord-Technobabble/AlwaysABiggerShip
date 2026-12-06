@@ -58,3 +58,7 @@ func register_player(player_ship: Ship):
 	player.add_to_group("player")
 	player.set_main_tag()
 	player.set_target_group("enemy")
+	player.destroyed.connect(_player_destroyed)
+
+func _player_destroyed():
+	player = null

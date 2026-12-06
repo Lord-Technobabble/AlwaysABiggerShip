@@ -62,7 +62,7 @@ func set_target():
 		var current_dist = (global_position - target_comp.global_position).length_squared()
 		
 		if current_dist < closest_dist:
-			current_dist = closest_dist
+			closest_dist = current_dist
 			closest_comp = target_comp
 	
 	_current_target = closest_comp

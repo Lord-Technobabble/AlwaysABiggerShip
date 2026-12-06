@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_drojp")
 power_generation = 10
-base_thrust = 500
+base_thrust = 1000
 rotation_power = 100
 sprite = ExtResource("2_1nqvm")

@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_eo0ft")
 damage = 10.0
-speed = 600.0
-range = 500.0
+speed = 1000.0
+range = 1000.0
 texture = ExtResource("2_uf0lq")
