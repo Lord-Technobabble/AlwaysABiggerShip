@@ -26,4 +26,7 @@ position = Vector2(0, -24)
 
 [node name="WeaponCooldown" type="Timer" parent="." index="4" unique_id=25439094]
 
+[node name="ShotSound" type="AudioStreamPlayer" parent="." index="6" unique_id=2114619244]
+max_polyphony = 32
+
 [connection signal="timeout" from="WeaponCooldown" to="." method="_on_weapon_cooldown_timeout"]

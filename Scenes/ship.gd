@@ -294,6 +294,7 @@ func _detach_coords(coords):
 		var should_destroy = comp.should_be_destroyed()
 		comp.detach_from_ship()
 		comp.connection_requested.disconnect(component_connection_requested)
+		comp.component_reached_0hp.disconnect(_on_comp_0hp)
 		if should_destroy:
 			comp.queue_free()
 		else:

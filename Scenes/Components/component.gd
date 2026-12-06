@@ -54,6 +54,7 @@ func change_all_connectors_active(active: bool):
 
 #Got help from Gemini bug fixing this
 func attach_to_ship(ship: Ship) -> bool:
+	$AttachSound.play()
 	if owner_ship != null:
 		return false
 	owner_ship = ship

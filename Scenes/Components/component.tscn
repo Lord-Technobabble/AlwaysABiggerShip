@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://kco6o0lwsjlo" path="res://Scenes/Components/component.gd" id="1_s5lif"]
 [ext_resource type="Texture2D" uid="uid://btnx3obnhhf0u" path="res://Art/MissingComponentTexture.png" id="2_p8ofj"]
 [ext_resource type="PackedScene" uid="uid://7jbj3oycb4t2" path="res://Scenes/connector.tscn" id="3_p8ofj"]
+[ext_resource type="AudioStream" uid="uid://dssdcft1w0kst" path="res://Sound/620830__fmaudio__low-metal-thud-2.mp3" id="4_wt1j7"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(64, 64)
@@ -45,5 +46,8 @@ parent = NodePath("../..")
 [node name="ReactivationTimer" type="Timer" parent="." unique_id=771294429]
 wait_time = 0.1
 one_shot = true
+
+[node name="AttachSound" type="AudioStreamPlayer" parent="." unique_id=931722648]
+stream = ExtResource("4_wt1j7")
 
 [connection signal="timeout" from="ReactivationTimer" to="." method="_on_reactivation_timer_timeout"]

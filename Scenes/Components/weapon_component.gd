@@ -15,6 +15,7 @@ func _ready() -> void:
 		_barrels.append(barrel)
 	super._ready()
 	$WeaponCooldown.wait_time = 60 / turret_stats.shots_per_minute
+	$ShotSound.stream = turret_stats.shot_sound
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -49,6 +50,7 @@ func shoot():
 	_targeting_group)
 	can_fire = false
 	$WeaponCooldown.start()
+	$ShotSound.play()
 
 func set_target():
 	var targets = []

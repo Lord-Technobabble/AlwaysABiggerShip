@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://h23q4d4tw8pa" path="res://Helpers/Controllers/player_controller.tscn" id="2_1i6hu"]
 [ext_resource type="PackedScene" uid="uid://blo1ce87gi0hc" path="res://Helpers/Controllers/enemy_controller.tscn" id="3_3x2t2"]
 [ext_resource type="Texture2D" uid="uid://bjo3mdk0nhra5" path="res://Art/blue.png" id="4_vx3cr"]
+[ext_resource type="AudioStream" uid="uid://s4fytbs4uexu" path="res://Sound/Voltaic(1).mp3" id="5_bhtec"]
 
 [node name="GameArea" type="Node2D" unique_id=50455512]
 script = ExtResource("1_k0abi")
@@ -30,6 +31,10 @@ region_rect = Rect2(0, 0, 7680, 4320)
 
 [node name="Score" type="Timer" parent="." unique_id=1952786885]
 autostart = true
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=2012804587]
+stream = ExtResource("5_bhtec")
+autoplay = true
 
 [connection signal="detach_comp" from="PlayerController" to="." method="_reparent_component"]
 [connection signal="detach_comp" from="EnemyController" to="." method="_reparent_component"]
