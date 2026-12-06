@@ -8,8 +8,6 @@
 size = Vector2(64, 64)
 
 [node name="GenericComponent" type="Area2D" unique_id=403831328]
-monitoring = false
-monitorable = false
 script = ExtResource("1_s5lif")
 
 [node name="ComponentSprite" type="Sprite2D" parent="." unique_id=1031695043]

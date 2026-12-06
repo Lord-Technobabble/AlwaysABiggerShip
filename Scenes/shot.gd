@@ -25,10 +25,10 @@ func _move(delta: float):
 	position += travel
 
 func _on_area_entered(area: Area2D) -> void:
-	print("YeeHaw")
-	if not (area is Component and not area.is_in_group(target_group)):
+	if area is not Component:
 		return
-		
+	if not area.is_in_group(target_group):
+		return
 	var comp: Component = area
 	comp.get_hit(shot_stats.damage)
 	queue_free()
